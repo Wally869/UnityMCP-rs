@@ -1,0 +1,76 @@
+[package]
+name = "unity_mcp"
+version = "0.1.0"
+edition = "2021"
+description = "MCP (Model Context Protocol) server for Unity Editor integration"
+license = "MIT"
+authors = ["Unity MCP Contributors"]
+repository = "https://github.com/anthropics/unity-mcp"
+keywords = ["mcp", "unity", "gamedev", "ai"]
+categories = ["development-tools", "game-development"]
+
+[dependencies]
+# MCP Protocol SDK
+rmcp = { version = "0.3", features = ["server", "transport-io", "transport-worker", "transport-streamable-http-server", "macros"] }
+
+# Async runtime
+tokio = { version = "1", features = ["full"] }
+
+# HTTP server and WebSocket
+axum = { version = "0.7", features = ["ws"] }
+tower = "0.4"
+tower-http = { version = "0.5", features = ["cors", "trace"] }
+
+# Serialization
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# CLI argument parsing
+clap = { version = "4", features = ["derive", "env"] }
+
+# Logging/tracing
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt", "json"] }
+tracing-appender = "0.2"
+
+# HTTP client (for telemetry)
+reqwest = { version = "0.12", features = ["json"] }
+
+# Utilities
+uuid = { version = "1", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+thiserror = "1"
+anyhow = "1"
+async-trait = "0.1"
+futures = "0.3"
+parking_lot = "0.12"
+once_cell = "1"
+dashmap = "5"
+url = "2"
+sha1 = "0.10"
+hex = "0.4"
+dirs = "5"
+regex = "1"
+
+# Platform-specific dependencies for port discovery
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.58", features = ["Win32_NetworkManagement_IpHelper", "Win32_Networking_WinSock"] }
+
+[target.'cfg(unix)'.dependencies]
+nix = { version = "0.29", features = ["net"] }
+
+[dev-dependencies]
+tokio-test = "0.4"
+tempfile = "3"
+
+[[bin]]
+name = "unity-mcp"
+path = "src/main.rs"
+
+[lib]
+name = "unity_mcp"
+path = "src/lib.rs"
+
+[profile.release]
+opt-level = 3
+lto = true
